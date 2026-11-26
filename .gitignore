@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+server/.venv/
+
+# Build output
+build/
+dist/
+*.spec
+*.log
+
+# Local databases and media
+*.db
+*.sqlite
+server/storage/
+server/thumbnails/
+
+# Windows artifacts
+*.exe
+*.msi
+desktop/icons/pixnest.ico
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

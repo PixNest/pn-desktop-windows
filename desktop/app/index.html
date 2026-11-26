@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>__APP_NAME__ Desktop</title>
+  <style>
+    :root {
+      --bg: #181e34;
+      --bg-grad-1: #181e34;
+      --bg-grad-2: #111729;
+      --bg-grad-3: #0e1425;
+      --card: #181e34;
+      --card-border: #262d45;
+      --text: #e7edf9;
+      --subtext: #cbd5e1;
+      --muted: #7b8ba7;
+      --input-bg: #111729;
+      --input-border: #262d45;
+      --pill-bg: #1e3a8a;
+      --pill-text: #bfdbfe;
+      --shadow: 0 18px 40px rgba(0,0,0,0.35);
+      --modal-backdrop: rgba(0,0,0,0.50);
+      --primary-grad: linear-gradient(135deg, #1f74ff, #38bdf8);
+      --accent: #10b981;
+      --danger-grad: linear-gradient(135deg, #ef4444, #f97316);
+      --button-muted: #1c243a;
+    }
+    body.light,
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-grad-1: #f8fafc;
+      --bg-grad-2: #e5e7eb;
+      --bg-grad-3: #ffffff;
+      --card: #ffffff;
+      --card-border: #dbeafe;
+      --text: #0f172a;
+      --subtext: #334155;
+      --muted: #64748b;
+      --input-bg: #f1f5f9;
+      --input-border: #cbd5e1;
+      --pill-bg: #dbeafe;
+      --pill-text: #1d4ed8;
+      --shadow: 0 18px 40px rgba(15,23,42,0.12);
+      --modal-backdrop: rgba(0,0,0,0.25);
+      --primary-grad: linear-gradient(135deg, #1d4ed8, #38bdf8);
+      --accent: #0ea5e9;
+      --danger-grad: linear-gradient(135deg, #f97316, #ef4444);
+      --button-muted: #e2e8f0;
+    }
+    html, body { height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 24px; margin: 0; background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%); color: var(--text); transition: background 180ms ease, color 180ms ease, border-color 180ms ease; overflow: hidden; }
+    .card { max-width: 840px; height: calc(100vh - 48px); margin: 0 auto; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease; overflow: hidden; }
+    .card-header { padding: 24px 24px 12px; flex-shrink: 0; }
+    .card-content { flex: 1; overflow-y: auto; padding: 0 24px 24px; }
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .logo { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: contain; }
+    h1 { font-size: 20px; margin: 0; color: var(--text); }
+    .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--card-border); margin-bottom: 20px; padding: 0 24px; flex-shrink: 0; }
+    .tab { padding: 12px 4px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; transition: all 120ms ease; }
+    .tab.active { color: var(--text); border-bottom-color: #1f74ff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .toolbar { display: flex; gap: 10px; margin: 14px 0 10px; flex-wrap: wrap; }
+    button { padding: 10px 14px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; letter-spacing: 0.01em; transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease; }
+    button.primary { background: var(--primary-grad); color: var(--card); box-shadow: 0 8px 18px rgba(56,189,248,0.25); }
+    button.secondary { background: var(--button-muted); color: var(--text); border: 1px solid var(--card-border); }
+    button.accent { background: var(--accent); color: var(--card); box-shadow: 0 8px 18px rgba(16,185,129,0.25); }
+    button.danger { background: var(--danger-grad); color: var(--card); box-shadow: 0 8px 18px rgba(239,68,68,0.25); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; transform: none; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0,0,0,0.18); }
+    .status { margin: 6px 0 4px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .status.running { color: #22c55e; }
+    .status.stopped { color: #f87171; }
+    .status.starting { color: #f59e0b; }
+    .server-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; text-align: center; background: rgba(255,255,255,0.03); border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--card-border); }
+    .server-hero.hidden { display: none; }
+    .server-hero .emoji { font-size: 24px; margin-bottom: 6px; }
+    .server-hero h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+    .server-hero p { margin: 0; color: var(--subtext); font-size: 12px; max-width: 300px; }
+    .progress-bar { width: 100%; height: 4px; background: var(--card-border); border-radius: 2px; overflow: hidden; margin-top: 4px; display: none; }
+    .progress-bar-fill { height: 100%; background: var(--accent); width: 0%; animation: progress 1.5s infinite ease-in-out; }
+    @keyframes progress { 0% { width: 0%; margin-left: 0; } 50% { width: 100%; margin-left: 0; } 100% { width: 0%; margin-left: 100%; } }
+    .meta { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    input { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); }
+    .hint { font-size: 13px; color: var(--subtext); margin-top: 6px; }
+    .pill { display: inline-block; padding: 4px 10px; background: var(--pill-bg); border-radius: 999px; font-weight: 700; color: var(--pill-text); }
+    .storage-row { margin-top: 12px; font-size: 13px; color: var(--subtext); display: flex; gap: 6px; align-items: center; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .modal-backdrop { position: fixed; inset: 0; background: var(--modal-backdrop); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; width: 420px; max-width: 90vw; box-shadow: var(--shadow); }
+    .modal h2 { margin: 0 0 10px; font-size: 18px; color: var(--text); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+    .clients { margin-top: 14px; border: 1px solid var(--card-border); border-radius: 12px; padding: 0; background: var(--input-bg); overflow: hidden; }
+    .clients h3 { margin: 12px 12px 8px; font-size: 14px; color: var(--subtext); letter-spacing: 0.04em; text-transform: uppercase; }
+    .client-row { padding: 12px; border-bottom: 1px solid var(--card-border); cursor: pointer; transition: background 120ms ease; }
+    .client-row:hover { background: var(--card-border); }
+    .client-row:last-child { border-bottom: none; }
+    .client-summary { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; color: var(--text); }
+    .client-details { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border); font-size: 13px; color: var(--subtext); display: none; }
+    .client-detail-row { display: flex; justify-content: space-between; margin-top: 6px; }
+    .client-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .client-ua { color: var(--subtext); font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .icon-btn { background: none; border: none; padding: 4px; cursor: pointer; color: var(--subtext); display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: background 120ms ease, color 120ms ease; }
+    .icon-btn:hover { background: var(--card-border); color: var(--text); transform: none; box-shadow: none; }
+    .icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
+    .view-media-btn { padding: 4px 10px; font-size: 11px; background: var(--pill-bg); color: var(--pill-text); border-radius: 6px; border: none; cursor: pointer; font-weight: 600; margin-left: 8px; }
+    .view-media-btn:hover { opacity: 0.8; transform: none; box-shadow: none; }
+    .storage-path-container { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .storage-path-container input { flex: 1; }
+    .open-folder-btn { background: none; border: none; padding: 8px; cursor: pointer; color: var(--subtext); display: flex; align-items: center; justify-content: center; border-radius: 6px; transition: background 120ms ease, color 120ms ease; }
+    .open-folder-btn:hover { background: var(--card-border); color: var(--text); transform: none; box-shadow: none; }
+    .open-folder-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 8px; }
+    .header-row h3 { margin: 0; }
+
+    /* Gallery Styles */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; padding: 4px; }
+    .gallery-item { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--card-border); cursor: pointer; position: relative; transition: transform 120ms ease; }
+    .gallery-item:hover { transform: scale(1.02); }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-item .video-badge { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.6); color: white; padding: 2px 4px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+    .gallery-empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .gallery-filters { display: flex; gap: 8px; align-items: center; }
+    .gallery-filters select { background: var(--input-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 6px; padding: 4px 8px; font-size: 12px; outline: none; cursor: pointer; }
+
+    /* Lightbox Styles */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; }
+    .lightbox-content { max-width: 95vw; max-height: 85vh; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 20px; right: 20px; color: white; cursor: pointer; padding: 10px; }
+    .lightbox-info { color: white; margin-top: 16px; text-align: center; }
+
+    /* Login Styles */
+    .login-overlay { position: absolute; inset: 0; background: var(--card); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
+    .login-form { width: 100%; max-width: 320px; }
+    .login-form .logo-login { width: 180px; margin-bottom: 24px; }
+    .login-form h2 { margin-bottom: 20px; font-size: 22px; }
+    .login-form input { margin-bottom: 12px; }
+    .login-error { color: #ef4444; font-size: 13px; margin-bottom: 12px; display: none; }
+    .login-links { display: flex; justify-content: space-between; margin-top: 16px; font-size: 13px; }
+    .login-links a { color: #1f74ff; text-decoration: none; cursor: pointer; }
+    .login-links a:hover { text-decoration: underline; }
+    .user-profile { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--subtext); margin-top: 4px; }
+    .logout-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 12px; padding: 0; text-decoration: underline; }
+
+    /* Loading Screen Styles */
+    .loading-overlay { position: fixed; inset: 0; background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999; }
+    .loading-logo { width: 120px; height: 120px; margin-bottom: 24px; animation: spin 2s linear infinite; }
+    .loading-logo img { width: 100%; height: 100%; object-fit: contain; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .loading-text { font-size: 16px; color: var(--text); font-weight: 600; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .loading-dots { display: flex; gap: 4px; }
+    .loading-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text); opacity: 0.4; }
+    .loading-dot.active { opacity: 1; animation: pulse 0.6s ease-in-out; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* Intelligence tabs */
+    .intel-section { margin-bottom: 20px; }
+    .intel-section h4 { font-size: 13px; font-weight: 600; color: var(--subtext); text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 10px; }
+    .timeline-group { margin-bottom: 24px; }
+    .timeline-group-header { font-size: 14px; font-weight: 600; color: var(--text); padding: 6px 0 8px; border-bottom: 1px solid var(--card-border); margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .timeline-group-header span { color: var(--muted); font-weight: 400; font-size: 12px; }
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+    .person-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+    .person-card:hover { border-color: var(--accent); }
+    .person-avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--input-bg); margin: 0 auto 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .person-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .person-name { font-size: 12px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .person-count { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .drives-list { display: flex; flex-direction: column; gap: 10px; }
+    .drive-row { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+    .drive-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .drive-status-dot.connected { background: #22c55e; }
+    .drive-status-dot.disconnected { background: #ef4444; }
+    .drive-status-dot.indexing { background: #f59e0b; animation: pulse 1s infinite; }
+    .drive-info { flex: 1; min-width: 0; }
+    .drive-label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .drive-path { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+    .drive-stats { font-size: 11px; color: var(--subtext); margin-top: 2px; }
+    .drive-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .add-drive-form { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    .add-drive-form input { margin-bottom: 8px; }
+    .search-form { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .search-form .search-row { display: flex; gap: 8px; }
+    .search-form .search-row input, .search-form .search-row select { flex: 1; }
+    .search-results { display: flex; flex-direction: column; gap: 4px; }
+    .search-result-item { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+    .search-result-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: var(--input-bg); }
+    .worker-status-bar { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; font-size: 12px; color: var(--subtext); display: flex; align-items: center; gap: 8px; }
+    .worker-status-bar .processing-badge { background: var(--accent); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div id="loading_overlay" class="loading-overlay">
+    <div class="loading-logo">
+      <img id="loading_logo_img" src="__LOGO_DARK__" alt="PixNest" />
+    </div>
+    <div class="loading-text">
+      Starting
+      <div class="loading-dots">
+        <span class="loading-dot"></span>
+        <span class="loading-dot"></span>
+        <span class="loading-dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="position: relative;">
+    <div id="login_overlay" class="login-overlay" style="display: flex;">
+        <div id="login_view" class="login-form">
+            <img src="__LOGO_LOGIN__" class="logo-login" alt="PixNest" />
+            <h2>Login to PixNest</h2>
+            <div id="login_error" class="login-error"></div>
+            <input id="login_username" type="text" placeholder="Username" />
+            <input id="login_password" type="password" placeholder="Password" />
+            <button id="login_submit" class="primary" style="width: 100%;">Login</button>
+            <div class="login-links">
+                <a onclick="showRegister()">Create Account</a>
+                <a onclick="forgotPassword()">Forgot Password?</a>
+            </div>
+        </div>
+
+        <div id="register_view" class="login-form" style="display: none;">
+            <img src="__LOGO_LOGIN__" class="logo-login" alt="PixNest" />
+            <h2>Create Account</h2>
+            <div id="register_error" class="login-error"></div>
+            <input id="register_fullname" type="text" placeholder="Full Name" />
+            <input id="register_email" type="email" placeholder="Email" />
+            <input id="register_username" type="text" placeholder="Username" />
+            <input id="register_password" type="password" placeholder="Password" />
+            <button id="register_submit" class="primary" style="width: 100%;">Register</button>
+            <div class="login-links" style="justify-content: center;">
+                <a onclick="showLogin()">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-header">
+      <div class="header">
+        <div class="logo"><img id="logo_full" src="__LOGO_DARK__" alt="logo" /></div>
+        <div style="flex: 1;">
+          <h1>__APP_NAME__</h1>
+          <div id="status" class="status stopped">Stopped</div>
+          <div id="user_profile" class="user-profile" style="display: none;">
+              <span id="logged_in_user"></span>
+              <button class="logout-btn" onclick="logout()">Logout</button>
+          </div>
+          <div id="progress_bar" class="progress-bar"><div class="progress-bar-fill"></div></div>
+        </div>
+        <div class="header-actions" style="display: flex; gap: 8px;">
+            <button id="settings" class="icon-btn" title="Settings" style="padding: 8px;">
+                <svg viewBox="0 0 24 24" style="width: 20px; height: 20px;"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('server')">Server</div>
+      <div class="tab" onclick="switchTab('gallery')">Gallery</div>
+      <div class="tab" onclick="switchTab('timeline')">Timeline</div>
+      <div class="tab" onclick="switchTab('people')">People</div>
+      <div class="tab" onclick="switchTab('search')">Search</div>
+      <div class="tab" onclick="switchTab('drives')">Drives</div>
+    </div>
+
+    <div class="card-content">
+      <div id="tab_server" class="tab-content active">
+        <div id="server_hero" class="server-hero">
+            <div class="emoji">📱</div>
+            <h2>Connect Your Devices</h2>
+            <p>Open the PixNest app on your phone to back up photos and videos</p>
+        </div>
+        
+        <div class="toolbar" style="justify-content: center; margin-bottom: 12px;">
+          <button id="toggle" class="primary" style="min-width: 120px;">Start Server</button>
+        </div>
+
+        <div class="clients">
+          <div class="header-row">
+              <h3>Connected Devices</h3>
+              <button id="refresh_clients" class="icon-btn" title="Refresh">
+                  <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+              </button>
+          </div>
+          <div id="clients_list" class="clients-list"></div>
+        </div>
+      </div>
+
+      <div id="tab_gallery" class="tab-content">
+        <div class="header-row" style="padding: 0 0 12px;">
+            <h3>Media Library</h3>
+            <div class="gallery-filters">
+                <select id="filter_year" onchange="refreshGallery()">
+                    <option value="All">All Years</option>
+                </select>
+                <select id="filter_month" onchange="refreshGallery()">
+                    <option value="All">All Months</option>
+                    <option value="01">Jan</option>
+                    <option value="02">Feb</option>
+                    <option value="03">Mar</option>
+                    <option value="04">Apr</option>
+                    <option value="05">May</option>
+                    <option value="06">Jun</option>
+                    <option value="07">Jul</option>
+                    <option value="08">Aug</option>
+                    <option value="09">Sep</option>
+                    <option value="10">Oct</option>
+                    <option value="11">Nov</option>
+                    <option value="12">Dec</option>
+                </select>
+            </div>
+            <button id="refresh_gallery" class="icon-btn" title="Refresh Gallery">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            </button>
+        </div>
+        <div id="gallery_grid" class="gallery-grid">
+            <div class="gallery-empty">No media found. Start the server and upload from your phone!</div>
+        </div>
+      </div>
+
+      <!-- Timeline Tab -->
+      <div id="tab_timeline" class="tab-content">
+        <div class="header-row" style="padding: 0 0 12px;">
+          <h3>Timeline</h3>
+          <button onclick="loadTimeline()" class="icon-btn" title="Refresh">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </button>
+        </div>
+        <div id="timeline_worker_status" class="worker-status-bar" style="display:none;"></div>
+        <div id="timeline_content"><div class="muted" style="padding:12px;">Loading...</div></div>
+      </div>
+
+      <!-- People Tab -->
+      <div id="tab_people" class="tab-content">
+        <div class="header-row" style="padding: 0 0 12px;">
+          <h3>People</h3>
+          <button onclick="loadPeople()" class="icon-btn" title="Refresh">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </button>
+        </div>
+        <div id="people_content">
+          <div class="people-grid" id="people_grid"></div>
+          <div id="people_empty" class="muted" style="padding:12px; display:none;">No people detected yet. Add a folder with photos and face detection will run automatically.</div>
+        </div>
+        <div id="people_name_modal" class="modal-backdrop" style="display:none;">
+          <div class="modal">
+            <h2>Name this Person</h2>
+            <input id="people_name_input" type="text" placeholder="Enter name..." />
+            <div class="modal-actions">
+              <button onclick="closePeopleModal()" class="secondary">Cancel</button>
+              <button onclick="savePeopleName()" class="primary">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Tab -->
+      <div id="tab_search" class="tab-content">
+        <div class="header-row" style="padding: 0 0 12px;"><h3>Search Photos</h3></div>
+        <div class="search-form">
+          <div class="search-row">
+            <input id="search_person" type="text" placeholder="Person name..." />
+            <input id="search_query" type="text" placeholder="File name..." />
+          </div>
+          <div class="search-row">
+            <input id="search_from" type="date" placeholder="From date" />
+            <input id="search_to" type="date" placeholder="To date" />
+          </div>
+          <button onclick="runSearch()" class="primary" style="align-self:flex-start; padding: 8px 20px;">Search</button>
+        </div>
+        <div id="search_results" class="search-results"></div>
+      </div>
+
+      <!-- Drives Tab -->
+      <div id="tab_drives" class="tab-content">
+        <div class="header-row" style="padding: 0 0 12px;">
+          <h3>Drive Manager</h3>
+          <button onclick="loadDrives()" class="icon-btn" title="Refresh">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </button>
+        </div>
+        <div class="add-drive-form">
+          <div style="font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Add Folder / Drive</div>
+          <input id="new_drive_label" type="text" placeholder="Label (e.g. My Photos)" style="margin-bottom:8px;" />
+          <div style="display:flex; gap:8px;">
+            <input id="new_drive_path" type="text" placeholder="Folder path..." style="flex:1;" />
+            <button onclick="pickDriveFolder()" class="secondary" style="padding:8px 12px; white-space:nowrap;">Browse...</button>
+          </div>
+          <button onclick="addDrive()" class="primary" style="margin-top:10px; padding:8px 20px;">Add</button>
+        </div>
+        <div id="drives_list" class="drives-list">
+          <div class="muted" style="padding:12px;">Loading drives...</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-close">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </div>
+    <img id="lightbox_img" class="lightbox-content" src="" />
+    <video id="lightbox_video" class="lightbox-content" controls style="display:none;"></video>
+    <div id="lightbox_info" class="lightbox-info"></div>
+  </div>
+
+  <div id="modal_backdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2>Settings</h2>
+      
+      <label>Storage Path</label>
+      <div class="storage-path-container">
+        <input id="storage_path" type="text" />
+        <button id="open_folder_btn" class="open-folder-btn" title="Open in Finder">
+          <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </button>
+      </div>
+      
+      <label style="margin-top: 12px;">Theme</label>
+      <select id="theme_select">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+      
+      <label style="margin-top: 12px;"><input id="auto_start" type="checkbox" /> Start on launch</label>
+      
+      <div style="margin-top: 20px; padding: 12px; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px;">
+        <label style="font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; display: block;">Device Connection</label>
+        <div style="font-size: 12px; color: var(--subtext); margin-bottom: 6px;">Other devices on your network can connect to this server at:</div>
+        <div id="connection_url" style="font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace; font-size: 14px; color: var(--text); background: var(--card); padding: 8px; border-radius: 4px; border: 1px solid var(--card-border); word-break: break-all; margin-bottom: 4px;"></div>
+        <div style="font-size: 11px; color: var(--muted);">Make sure devices are on the same Wi-Fi network</div>
+      </div>
+      
+      <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--card-border); padding-top: 16px;">
+           <button id="open_docs" class="secondary" style="font-size: 12px; padding: 8px 12px;">View API</button>
+           <button id="view_logs" class="secondary" style="font-size: 12px; padding: 8px 12px;">View Logs</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modal_cancel" class="secondary">Cancel</button>
+        <button id="modal_apply" class="primary">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="password_modal_backdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2>Enter Password</h2>
+      <p style="font-size:13px; color:var(--subtext); margin-bottom:12px;">
+          Please enter the password for <strong id="password_username" style="color:var(--text);"></strong> to view their media.
+      </p>
+      <label>Password</label>
+      <input id="password_input" type="password" />
+      <div class="modal-actions">
+        <button id="password_cancel" class="secondary">Cancel</button>
+        <button id="password_submit" class="primary">View Media</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Loading screen initialization
+    let loadingHidden = false;
+    let loadingTimeout = null;
+
+    function hideLoadingScreen() {
+      if (loadingHidden) return;
+      loadingHidden = true;
+      const loadingOverlay = document.getElementById('loading_overlay');
+      if (loadingOverlay) {
+        loadingOverlay.style.display = 'none';
+      }
+      if (loadingTimeout) clearTimeout(loadingTimeout);
+    }
+
+    function animateLoadingDots() {
+      const dots = document.querySelectorAll('.loading-dot');
+      let activeIndex = 0;
+
+      setInterval(() => {
+        dots.forEach((dot, index) => {
+          dot.classList.toggle('active', index === activeIndex);
+        });
+        activeIndex = (activeIndex + 1) % dots.length;
+      }, 300);
+    }
+
+    // Start dot animation
+    animateLoadingDots();
+
+    // Hide loading screen after 10 seconds max
+    loadingTimeout = setTimeout(() => {
+      hideLoadingScreen();
+    }, 10000);
+
+    const statusEl = document.getElementById('status');
+    const progressBar = document.getElementById('progress_bar');
+    const toggleBtn = document.getElementById('toggle');
+    const settingsBtn = document.getElementById('settings');
+    const storageInput = document.getElementById('storage_path');
+    const themeSelect = document.getElementById('theme_select');
+    const autoStartInput = document.getElementById('auto_start');
+    const modalBackdrop = document.getElementById('modal_backdrop');
+    const modalApply = document.getElementById('modal_apply');
+    const modalCancel = document.getElementById('modal_cancel');
+    const clientsList = document.getElementById('clients_list');
+    const refreshClientsBtn = document.getElementById('refresh_clients');
+    const logoFull = document.getElementById('logo_full');
+    
+    // Gallery elements
+    const galleryGrid = document.getElementById('gallery_grid');
+    const refreshGalleryBtn = document.getElementById('refresh_gallery');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox_img');
+    const lightboxVideo = document.getElementById('lightbox_video');
+    const lightboxInfo = document.getElementById('lightbox_info');
+
+    // Modal buttons
+    const openDocsBtn = document.getElementById('open_docs');
+    const viewLogsBtn = document.getElementById('view_logs');
+
+    const defaultDocsUrl = '__DOCS__';
+
+    const logos = {
+      dark: { full: '__LOGO_DARK__', icon: '__LOGO_ICON_DARK__' },
+      light: { full: '__LOGO_LIGHT__', icon: '__LOGO_ICON_LIGHT__' },
+    };
+
+    let currentConfig = {};
+    let lastClients = [];
+    let pendingViewUser = null;
+    let currentTab = 'server';
+    let currentUser = null;
+    let currentUserToken = null;
+
+    async function apiFetch(path, options = {}) {
+      const port = (currentConfig && currentConfig.port) || 8000;
+      const url = `http://127.0.0.1:${port}${path}`;
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(currentUserToken ? { 'Authorization': `Bearer ${currentUserToken}` } : {}),
+        ...(options.headers || {}),
+      };
+      const resp = await fetch(url, { ...options, headers });
+      if (!resp.ok) throw new Error(`${resp.status}`);
+      return resp.json();
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.textContent.toLowerCase() === tabId);
+      });
+      document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.toggle('active', c.id === 'tab_' + tabId);
+      });
+      if (tabId === 'gallery') { updateGalleryFilters(); refreshGallery(); }
+      else if (tabId === 'timeline') loadTimeline();
+      else if (tabId === 'people') loadPeople();
+      else if (tabId === 'drives') loadDrives();
+    }
+
+    async function login() {
+        const userEl = document.getElementById('login_username');
+        const passEl = document.getElementById('login_password');
+        const errorEl = document.getElementById('login_error');
+        
+        if (!userEl.value || !passEl.value) {
+            errorEl.textContent = "Please enter username and password";
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        errorEl.style.display = 'none';
+        
+        const resp = await window.pywebview.api.login(userEl.value, passEl.value);
+        if (resp.ok) {
+            currentUser = resp.user;
+            currentUserToken = resp.user.access_token || null;
+            document.getElementById('login_overlay').style.display = 'none';
+            document.getElementById('user_profile').style.display = 'flex';
+            document.getElementById('logged_in_user').textContent = currentUser.username;
+            userEl.value = '';
+            passEl.value = '';
+            refresh();
+        } else {
+            errorEl.textContent = resp.error;
+            errorEl.style.display = 'block';
+        }
+    }
+
+    async function register() {
+        const fullEl = document.getElementById('register_fullname');
+        const emailEl = document.getElementById('register_email');
+        const userEl = document.getElementById('register_username');
+        const passEl = document.getElementById('register_password');
+        const errorEl = document.getElementById('register_error');
+        
+        if (!fullEl.value || !emailEl.value || !userEl.value || !passEl.value) {
+            errorEl.textContent = "All fields are required";
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        errorEl.style.display = 'none';
+        
+        const resp = await window.pywebview.api.register(userEl.value, passEl.value, fullEl.value, emailEl.value);
+        if (resp.ok) {
+            currentUser = resp.user;
+            currentUserToken = resp.user.access_token || null;
+            document.getElementById('login_overlay').style.display = 'none';
+            document.getElementById('user_profile').style.display = 'flex';
+            document.getElementById('logged_in_user').textContent = currentUser.username;
+            fullEl.value = '';
+            emailEl.value = '';
+            userEl.value = '';
+            passEl.value = '';
+            refresh();
+        } else {
+            errorEl.textContent = resp.error;
+            errorEl.style.display = 'block';
+        }
+    }
+
+    function showRegister() {
+        document.getElementById('login_view').style.display = 'none';
+        document.getElementById('register_view').style.display = 'block';
+    }
+
+    function showLogin() {
+        document.getElementById('register_view').style.display = 'none';
+        document.getElementById('login_view').style.display = 'block';
+    }
+
+    async function forgotPassword() {
+        const userEl = document.getElementById('login_username');
+        if (!userEl.value) {
+            alert("Please enter your username first.");
+            return;
+        }
+        const resp = await window.pywebview.api.forgot_password(userEl.value);
+        alert(resp.message);
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('user_profile').style.display = 'none';
+        document.getElementById('login_overlay').style.display = 'flex';
+        showLogin();
+        switchTab('server');
+    }
+
+    async function updateGalleryFilters() {
+      if (!currentUser) return;
+      try {
+        const filters = await window.pywebview.api.get_media_filters(currentUser.user_id);
+        const yearSelect = document.getElementById('filter_year');
+        const currentYear = yearSelect.value;
+        
+        yearSelect.innerHTML = '<option value="All">All Years</option>';
+        if (filters && filters.years) {
+          filters.years.forEach(year => {
+            const opt = document.createElement('option');
+            opt.value = year;
+            opt.textContent = year;
+            yearSelect.appendChild(opt);
+          });
+        }
+        
+        if (currentYear && Array.from(yearSelect.options).some(o => o.value === currentYear)) {
+          yearSelect.value = currentYear;
+        }
+      } catch (e) {
+        console.error("Error updating filters:", e);
+      }
+    }
+
+    async function refreshGallery() {
+      if (statusEl.classList.contains('stopped')) {
+          galleryGrid.innerHTML = '<div class="gallery-empty">Server is stopped. Start it to view media.</div>';
+          return;
+      }
+      
+      if (!currentUser) {
+          galleryGrid.innerHTML = '<div class="gallery-empty">Please login to view your gallery.</div>';
+          return;
+      }
+      
+      const year = document.getElementById('filter_year').value;
+      const month = document.getElementById('filter_month').value;
+      
+      galleryGrid.innerHTML = '<div class="gallery-empty">Loading media...</div>';
+      
+      try {
+          const media = await window.pywebview.api.get_all_media(year, month, currentUser.user_id);
+          if (!media || media.length === 0) {
+              galleryGrid.innerHTML = '<div class="gallery-empty">No media found for this period.</div>';
+              return;
+          }
+          
+          galleryGrid.innerHTML = media.map(item => {
+              const isVideo = item.media_type === 'video';
+              const thumbUrl = `http://localhost:${currentConfig.port}/api/media/${item.id}/thumbnail`;
+              return `
+                <div class="gallery-item" onclick="openLightbox('${item.id}', '${item.media_type}', '${item.file_name}')">
+                  <img src="${thumbUrl}" loading="lazy" />
+                  ${isVideo ? '<div class="video-badge">VIDEO</div>' : ''}
+                </div>
+              `;
+          }).join('');
+      } catch (e) {
+          galleryGrid.innerHTML = `<div class="gallery-empty">Error loading gallery: ${e}</div>`;
+      }
+    }
+
+    window.openLightbox = async (id, type, fileName) => {
+      const baseUrl = `http://localhost:${currentConfig.port}/api/media/${id}/file`;
+      lightbox.style.display = 'flex';
+      lightboxInfo.textContent = fileName;
+      
+      if (type === 'video') {
+          lightboxImg.style.display = 'none';
+          lightboxVideo.style.display = 'block';
+          lightboxVideo.src = baseUrl;
+          lightboxVideo.play();
+      } else {
+          lightboxVideo.style.display = 'none';
+          lightboxVideo.src = '';
+          lightboxImg.style.display = 'block';
+          lightboxImg.src = baseUrl;
+      }
+    };
+
+    window.closeLightbox = () => {
+      lightbox.style.display = 'none';
+      lightboxVideo.pause();
+      lightboxVideo.src = '';
+      lightboxImg.src = '';
+    };
+
+    async function openModal() {
+      try {
+        const state = await window.pywebview.api.get_state();
+        applyConfig(state);
+      } catch (e) {
+        // Fallback to current config
+        applyConfig({config: currentConfig});
+      }
+      modalBackdrop.style.display = 'flex';
+    }
+
+    function closeModal() {
+      modalBackdrop.style.display = 'none';
+    }
+
+    function applyTheme(mode) {
+      const next = mode === 'light' ? 'light' : 'dark';
+      document.body.classList.toggle('light', next === 'light');
+      document.documentElement.setAttribute('data-theme', next);
+      document.documentElement.style.setProperty('color-scheme', next === 'light' ? 'light' : 'dark');
+      const logoSrc = logos[next].full || logos.dark.full;
+      if (logoSrc && logoFull) {
+        logoFull.src = logoSrc;
+      }
+      // Update loading screen logo too
+      const loadingLogoImg = document.getElementById('loading_logo_img');
+      if (loadingLogoImg && logoSrc) {
+        loadingLogoImg.src = logoSrc;
+      }
+    }
+
+    function setStatus(state, restarting=false) {
+      statusEl.classList.remove('running', 'stopped', 'starting', 'stopping');
+      statusEl.classList.add(state);
+      
+      if (state === 'starting' || state === 'stopping') {
+          progressBar.style.display = 'block';
+      } else {
+          progressBar.style.display = 'none';
+      }
+
+      if (state === 'running') {
+        statusEl.textContent = restarting ? 'Restarting…' : 'Running';
+      } else if (state === 'starting') {
+        statusEl.textContent = 'Starting…';
+      } else if (state === 'stopping') {
+        statusEl.textContent = 'Stopping…';
+      } else {
+        statusEl.textContent = 'Stopped';
+      }
+      toggleBtn.textContent = (state === 'running' || state === 'stopping') ? 'Stop' : 'Start';
+      toggleBtn.classList.remove('primary', 'secondary', 'accent', 'danger');
+      if (state === 'running') {
+        toggleBtn.classList.add('danger');
+      } else if (state === 'starting' || state === 'stopping') {
+        toggleBtn.classList.add('secondary');
+      } else {
+        toggleBtn.classList.add('primary');
+      }
+      refreshClientsBtn.disabled = state !== 'running';
+    }
+
+    function applyConfig(state) {
+      const cfg = state.config || {};
+      const safeCfg = cfg || {};
+      storageInput.value = safeCfg.storage_path || '';
+      themeSelect.value = safeCfg.theme || 'dark';
+      autoStartInput.checked = !!safeCfg.auto_start;
+      applyTheme(themeSelect.value || 'dark');
+      
+      // Update connection URL
+      const connectionUrlEl = document.getElementById('connection_url');
+      if (connectionUrlEl && state.client_url) {
+        connectionUrlEl.textContent = state.client_url;
+      }
+    }
+
+    function timeAgo(dateStr) {
+      if (!dateStr) return '';
+      const diff = (new Date() - new Date(dateStr)) / 1000;
+      if (diff < 60) return Math.floor(diff) + ' seconds ago';
+      if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago';
+      if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago';
+      return Math.floor(diff / 86400) + ' days ago';
+    }
+
+    function durationInMinutes(dateStr) {
+      if (!dateStr) return '0';
+      const diff = (new Date() - new Date(dateStr)) / 1000;
+      return Math.floor(diff / 60) + ' mins';
+    }
+
+    let expandedClients = new Set();
+
+    window.toggleClient = function(ip) {
+      if (expandedClients.has(ip)) {
+          expandedClients.delete(ip);
+      } else {
+          expandedClients.add(ip);
+      }
+      const el = document.getElementById('client-details-' + ip.replace(/[^a-zA-Z0-9]/g, '_'));
+      if (el) {
+          el.style.display = expandedClients.has(ip) ? 'block' : 'none';
+      }
+    };
+
+    function renderClients(clients) {
+      lastClients = clients || [];
+      const serverHero = document.getElementById('server_hero');
+      
+      if (!clients || clients.length === 0) {
+        clientsList.innerHTML = '<div class="muted" style="padding:12px;">No connected devices</div>';
+        if (serverHero) serverHero.classList.remove('hidden');
+        return;
+      }
+      const esc = (val) => String(val || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const now = new Date();
+
+      // Filter by current user and unseen for > 5 minutes
+      const activeClients = clients.filter(c => {
+          const lastSeen = new Date(c.last_seen);
+          const diffMinutes = (now - lastSeen) / 1000 / 60;
+          const isUserMatch = currentUser ? (c.user_name === currentUser.username) : true;
+          return diffMinutes <= 5 && isUserMatch;
+      });
+
+      if (activeClients.length === 0) {
+           clientsList.innerHTML = '<div class="muted" style="padding:12px;">No connected devices</div>';
+           if (serverHero) serverHero.classList.remove('hidden');
+           return;
+      }
+      
+      // Hide the connection message when devices are connected
+      if (serverHero) serverHero.classList.add('hidden');
+      
+      // Sort: Online first
+      activeClients.sort((a, b) => {
+          return new Date(b.last_seen) - new Date(a.last_seen);
+      });
+
+      clientsList.innerHTML = activeClients
+        .map((c) => {
+          const name = esc(c.device_name || 'Unknown Device');
+          const ip = esc(c.ip);
+          const safeIp = ip.replace(/[^a-zA-Z0-9]/g, '_');
+          const type = esc(c.device_type || 'Mobile');
+          
+          const lastSeenDate = new Date(c.last_seen);
+          const diffSeconds = (now - lastSeenDate) / 1000;
+          
+          // Consider online if seen in last 2 minutes (since we poll every 1 min)
+          const isOnline = diffSeconds < 120;
+          
+          let statusDisplay;
+          let statusClass;
+          let connectedFor;
+
+          if (isOnline) {
+              if (c.last_path && c.last_path.startsWith('/api/media/upload')) {
+                  statusDisplay = 'Uploading...';
+                  statusClass = 'color: #f59e0b;'; // Orange
+              } else {
+                  statusDisplay = 'Online';
+                  statusClass = 'color: #22c55e;'; // Green
+              }
+              connectedFor = durationInMinutes(c.first_seen);
+          } else {
+              statusDisplay = 'Offline';
+              statusClass = 'color: var(--muted);';
+              connectedFor = '0';
+          }
+          
+          const isExpanded = expandedClients.has(ip);
+          const displayStyle = isExpanded ? 'block' : 'none';
+          
+          return `
+            <div class="client-row" onclick="toggleClient('${ip}')">
+              <div class="client-summary">
+                <div style="display:flex; align-items:center; gap: 8px;">
+                  <span style="font-size: 16px;">${type === 'iOS' ? '🍎' : (type === 'Android' ? '🤖' : '📱')}</span>
+                  <div style="display: flex; flex-direction: column;">
+                    <span>${name}</span>
+                    <span style="font-size: 11px; color: var(--muted); font-weight: 400;">${type} • ${ip}</span>
+                  </div>
+                </div>
+                <span style="font-weight:400; ${statusClass}">${statusDisplay}</span>
+              </div>
+              <div id="client-details-${safeIp}" class="client-details" style="display: ${displayStyle};" onclick="event.stopPropagation()">
+                <div class="client-detail-row"><span class="client-label">IP Address</span> <span>${ip}</span></div>
+                <div class="client-detail-row"><span class="client-label">Device Type</span> <span>${type}</span></div>
+                <div class="client-detail-row"><span class="client-label">Last Activity</span> <span>${esc(c.last_path || 'None')}</span></div>
+                <div class="client-detail-row"><span class="client-label">Connected For</span> <span>${connectedFor}</span></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    let pollingTimer = null;
+
+    function scheduleNextRefresh() {
+      if (pollingTimer) clearTimeout(pollingTimer);
+      const now = new Date();
+      const hasOnlineClients = lastClients.some(c => {
+          const lastSeen = new Date(c.last_seen);
+          const diffSeconds = (now - lastSeen) / 1000;
+          return diffSeconds < 120;
+      });
+      const interval = hasOnlineClients ? 2000 : 15000;
+      pollingTimer = setTimeout(refresh, interval);
+    }
+
+    async function refresh() {
+      let isRunning = false;
+      let currentState = {};
+      try {
+        const state = await window.pywebview.api.get_state();
+        hideLoadingScreen();
+        applyConfig(state);
+        currentConfig = state.config || {};
+        currentState = state;
+        const statusValue = state.running ? 'running' : (state.status || 'stopped');
+        setStatus(statusValue);
+        isRunning = state.running;
+      } catch (e) {
+        setStatus('stopped');
+      }
+
+      // Show login overlay if no user
+      const loginOverlay = document.getElementById('login_overlay');
+      if (!currentUser) {
+          loginOverlay.style.display = 'flex';
+          toggleBtn.disabled = true;
+          toggleBtn.title = "Please login first";
+      } else {
+          loginOverlay.style.display = 'none';
+          toggleBtn.disabled = false;
+          toggleBtn.title = "";
+      }
+
+      try {
+        const clientsResp = await window.pywebview.api.get_clients();
+        if (clientsResp && clientsResp.clients) {
+          renderClients(clientsResp.clients);
+        } else {
+          renderClients([]);
+        }
+      } catch (e) {
+        renderClients([]);
+      }
+      if (currentTab === 'gallery') {
+        refreshGallery();
+      }
+      scheduleNextRefresh();
+    }
+
+    const payloadFromForm = () => ({
+      storage_path: storageInput.value,
+      auto_start: autoStartInput.checked,
+      theme: themeSelect.value,
+    });
+
+    const storagePathChanged = () => (storageInput.value || '') !== (currentConfig.storage_path || '');
+
+    toggleBtn.onclick = async () => {
+      const isRunning = statusEl.classList.contains('running');
+      setStatus(isRunning ? 'stopping' : 'starting');
+      await window.pywebview.api.start_stop();
+      // Poll a few times to catch the state change
+      setTimeout(refresh, 500);
+      setTimeout(refresh, 1500);
+      setTimeout(refresh, 3000);
+    };
+
+    document.getElementById('login_submit').onclick = login;
+    document.getElementById('login_password').onkeydown = (e) => {
+        if (e.key === 'Enter') login();
+    };
+
+    document.getElementById('register_submit').onclick = register;
+    document.getElementById('register_password').onkeydown = (e) => {
+        if (e.key === 'Enter') register();
+    };
+
+    settingsBtn.onclick = () => {
+      openModal();
+    };
+
+    modalApply.onclick = async () => {
+      const payload = payloadFromForm();
+      if (storagePathChanged()) {
+        setStatus('starting', true);
+        await window.pywebview.api.save_and_restart(payload);
+      } else {
+        await window.pywebview.api.save_config_only(payload);
+      }
+      applyTheme(payload.theme || 'dark');
+      closeModal();
+      await refresh();
+    };
+
+    modalCancel.onclick = () => {
+      closeModal();
+    };
+
+    openDocsBtn.onclick = async () => {
+      try {
+        await window.pywebview.api.open_ui();
+      } catch (_) {}
+    };
+
+    refreshClientsBtn.onclick = async () => {
+      await refresh();
+    };
+
+    refreshGalleryBtn.onclick = async () => {
+      await updateGalleryFilters();
+      await refreshGallery();
+    };
+
+    viewLogsBtn.onclick = async () => {
+      try {
+        await window.pywebview.api.view_logs();
+      } catch (_) {}
+    };
+
+    document.getElementById('open_folder_btn').onclick = async () => {
+      const storagePath = document.getElementById('storage_path').value;
+      if (!storagePath || storagePath.trim() === '') {
+        alert('Storage path is not configured');
+        return;
+      }
+      try {
+        await window.pywebview.api.open_storage();
+      } catch (e) {
+        alert(`Failed to open folder: ${e}`);
+      }
+    };
+
+    // Apply theme from config on load and when settings change.
+    applyTheme(themeSelect.value || 'dark');
+
+    themeSelect.onchange = () => {
+      applyTheme(themeSelect.value || 'dark');
+    };
+
+    // ── Intelligence Tab Functions ─────────────────────────────────────────
+
+    async function loadTimeline() {
+      if (!currentUserToken) return;
+      const el = document.getElementById('timeline_content');
+      const statusEl = document.getElementById('timeline_worker_status');
+      el.innerHTML = '<div class="muted" style="padding:12px;">Loading...</div>';
+      try {
+        const [data, workerData] = await Promise.all([
+          apiFetch('/api/intelligence/timeline'),
+          apiFetch('/api/intelligence/status').catch(() => null),
+        ]);
+        if (workerData) {
+          if (workerData.total_queued > 0 || workerData.currently_processing > 0) {
+            statusEl.innerHTML = `<span class="processing-badge">⚙️ Processing</span> ${workerData.total_processed} done · ${workerData.total_queued} queued · ${workerData.errors} errors`;
+            statusEl.style.display = 'flex';
+          } else {
+            statusEl.style.display = 'none';
+          }
+        }
+        if (!data.groups || data.groups.length === 0) {
+          el.innerHTML = '<div class="muted" style="padding:12px;">No photos yet. Add a drive folder or upload from your phone.</div>';
+          return;
+        }
+        el.innerHTML = data.groups.map(g => `
+          <div class="timeline-group">
+            <div class="timeline-group-header">${g.label} <span>${g.count} photo${g.count !== 1 ? 's' : ''}</span></div>
+            <div class="gallery-grid">
+              ${g.photos.map(p => `
+                <div class="gallery-item" style="cursor:default;" title="${esc(p.file_name)}">
+                  <img src="${p.thumbnail_url}" loading="lazy" onerror="this.style.display='none'" />
+                  ${!p.is_drive_connected ? '<div style="position:absolute;bottom:2px;left:2px;font-size:10px;background:rgba(0,0,0,0.7);color:#f87171;border-radius:3px;padding:1px 4px;">Offline</div>' : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      } catch(e) {
+        el.innerHTML = `<div class="muted" style="padding:12px;">Failed to load timeline: ${e.message}</div>`;
+      }
+    }
+
+    let _activePeopleId = null;
+    async function loadPeople() {
+      if (!currentUserToken) return;
+      const grid = document.getElementById('people_grid');
+      const empty = document.getElementById('people_empty');
+      grid.innerHTML = '<div class="muted" style="padding:12px;">Loading...</div>';
+      try {
+        const people = await apiFetch('/api/people');
+        if (!people || people.length === 0) {
+          grid.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+        grid.innerHTML = people.map(p => `
+          <div class="person-card" onclick="openPeopleModal('${esc(p.id)}','${esc(p.name || '')}')">
+            <div class="person-avatar">
+              ${p.thumbnail_path ? `<img src="/api/intelligence/thumbnail/${esc(p.id)}" onerror="this.style.display='none'" />` : '👤'}
+            </div>
+            <div class="person-name">${esc(p.name || 'Unknown')}</div>
+            <div class="person-count">${p.photo_count} photo${p.photo_count !== 1 ? 's' : ''}</div>
+          </div>
+        `).join('');
+      } catch(e) {
+        grid.innerHTML = `<div class="muted" style="padding:12px;">Failed to load: ${e.message}</div>`;
+      }
+    }
+
+    function openPeopleModal(id, name) {
+      _activePeopleId = id;
+      document.getElementById('people_name_input').value = name;
+      document.getElementById('people_name_modal').style.display = 'flex';
+    }
+    function closePeopleModal() {
+      _activePeopleId = null;
+      document.getElementById('people_name_modal').style.display = 'none';
+    }
+    async function savePeopleName() {
+      if (!_activePeopleId) return;
+      const name = document.getElementById('people_name_input').value.trim();
+      if (!name) return;
+      try {
+        await apiFetch(`/api/people/${_activePeopleId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ name }),
+        });
+        closePeopleModal();
+        loadPeople();
+      } catch(e) {
+        alert(`Failed to save: ${e.message}`);
+      }
+    }
+
+    async function runSearch() {
+      if (!currentUserToken) return;
+      const resultsEl = document.getElementById('search_results');
+      const personName = document.getElementById('search_person').value.trim();
+      const query = document.getElementById('search_query').value.trim();
+      const fromDate = document.getElementById('search_from').value;
+      const toDate = document.getElementById('search_to').value;
+      resultsEl.innerHTML = '<div class="muted" style="padding:12px;">Searching...</div>';
+      try {
+        const data = await apiFetch('/api/intelligence/search', {
+          method: 'POST',
+          body: JSON.stringify({
+            person_name: personName || null,
+            query: query || null,
+            from_date: fromDate || null,
+            to_date: toDate || null,
+            page: 1,
+            page_size: 50,
+          }),
+        });
+        if (!data.items || data.items.length === 0) {
+          resultsEl.innerHTML = '<div class="muted" style="padding:12px;">No results found.</div>';
+          return;
+        }
+        resultsEl.innerHTML = `<div class="muted" style="padding:4px 0 10px;">${data.total} result${data.total !== 1 ? 's' : ''}</div>` +
+          data.items.map(p => `
+            <div class="search-result-item">
+              <img class="search-result-thumb" src="${p.thumbnail_url}" loading="lazy" onerror="this.style.background='var(--input-bg)'" />
+              <div>
+                <div style="font-size:13px; font-weight:600; color:var(--text);">${esc(p.file_name)}</div>
+                <div style="font-size:11px; color:var(--muted);">${p.date ? new Date(p.date).toLocaleDateString() : 'Unknown date'} · ${p.source}</div>
+              </div>
+            </div>
+          `).join('');
+      } catch(e) {
+        resultsEl.innerHTML = `<div class="muted" style="padding:12px;">Search failed: ${e.message}</div>`;
+      }
+    }
+
+    async function loadDrives() {
+      if (!currentUserToken) return;
+      const listEl = document.getElementById('drives_list');
+      listEl.innerHTML = '<div class="muted" style="padding:12px;">Loading...</div>';
+      try {
+        const drives = await apiFetch('/api/drives');
+        if (!drives || drives.length === 0) {
+          listEl.innerHTML = '<div class="muted" style="padding:12px;">No folders added yet. Use the form above to add a folder to watch.</div>';
+          return;
+        }
+        listEl.innerHTML = drives.map(d => `
+          <div class="drive-row">
+            <div class="drive-status-dot ${d.status}"></div>
+            <div class="drive-info">
+              <div class="drive-label">${esc(d.label)}</div>
+              <div class="drive-path">${esc(d.path)}</div>
+              <div class="drive-stats">${d.indexed_photos} / ${d.total_photos} indexed · ${d.status}</div>
+            </div>
+            <div class="drive-actions">
+              <button onclick="reindexDrive('${d.id}')" class="secondary" style="padding:6px 10px; font-size:11px;" title="Re-index">↻</button>
+              <button onclick="removeDrive('${d.id}')" class="secondary" style="padding:6px 10px; font-size:11px; color:#ef4444;" title="Remove">✕</button>
+            </div>
+          </div>
+        `).join('');
+      } catch(e) {
+        listEl.innerHTML = `<div class="muted" style="padding:12px;">Failed to load: ${e.message}</div>`;
+      }
+    }
+
+    async function addDrive() {
+      const label = document.getElementById('new_drive_label').value.trim();
+      const path = document.getElementById('new_drive_path').value.trim();
+      if (!label || !path) { alert('Please enter a label and folder path.'); return; }
+      try {
+        await apiFetch('/api/drives', { method: 'POST', body: JSON.stringify({ label, path }) });
+        document.getElementById('new_drive_label').value = '';
+        document.getElementById('new_drive_path').value = '';
+        loadDrives();
+      } catch(e) {
+        alert(`Failed to add drive: ${e.message}`);
+      }
+    }
+
+    async function pickDriveFolder() {
+      try {
+        const result = await window.pywebview.api.select_folder();
+        if (result && result.ok) {
+          document.getElementById('new_drive_path').value = result.path;
+          if (!document.getElementById('new_drive_label').value) {
+            document.getElementById('new_drive_label').value = result.path.split('/').filter(Boolean).pop() || 'My Folder';
+          }
+        }
+      } catch(e) { /* ignore */ }
+    }
+
+    async function reindexDrive(driveId) {
+      try {
+        await apiFetch(`/api/drives/${driveId}/index`, { method: 'POST' });
+        loadDrives();
+      } catch(e) { alert(`Failed: ${e.message}`); }
+    }
+
+    async function removeDrive(driveId) {
+      if (!confirm('Remove this folder from monitoring? Photos will not be deleted.')) return;
+      try {
+        const port = (currentConfig && currentConfig.port) || 8000;
+        await fetch(`http://127.0.0.1:${port}/api/drives/${driveId}`, {
+          method: 'DELETE',
+          headers: currentUserToken ? { 'Authorization': `Bearer ${currentUserToken}` } : {},
+        });
+        loadDrives();
+      } catch(e) { alert(`Failed: ${e.message}`); }
+    }
+
+    function esc(val) { return String(val || '').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    refresh();
+  </script>
+</body>
+</html>

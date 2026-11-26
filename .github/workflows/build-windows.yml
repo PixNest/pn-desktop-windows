@@ -1,0 +1,35 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build PixNest
+        shell: pwsh
+        run: .\desktop\build_windows.ps1
+
+      - name: Package portable app
+        shell: pwsh
+        run: Compress-Archive -Path dist\PixNest -DestinationPath dist\PixNest-Windows.zip -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixNest-Windows
+          path: dist/PixNest-Windows.zip

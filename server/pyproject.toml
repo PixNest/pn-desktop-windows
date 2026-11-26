@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pn-server-py"
+version = "0.1.0"
+description = "Photo and video backup API implemented in FastAPI"
+readme = "README.md"
+authors = [{ name = "PixNest" }]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.30.0",
+    "sqlalchemy>=2.0.30",
+    "aiosqlite>=0.20.0",
+    "alembic>=1.13.1",
+    "pydantic>=2.7.0",
+    "email-validator>=2.1.0",
+    "pydantic-settings>=2.2.1",
+    "passlib[bcrypt]>=1.7.4",
+    "python-jose[cryptography]>=3.3.0",
+    "python-multipart>=0.0.9",
+    "aiofiles>=23.2.1",
+    "Pillow>=10.3.0",
+    "zeroconf>=0.132.0",
+    "cryptography>=42.0.0",
+    "watchdog>=4.0.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.6",
+    "httpx>=0.27.0",
+    "ruff>=0.4.0",
+    "black>=24.4.0",
+    "isort>=5.13.0"
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E4",  # import errors
+    "E7",  # statement issues
+    "E9",  # runtime errors
+    "F",   # flakes
+    "W",   # whitespace/style warnings
+    "I",   # import sorting
+    "B"    # bugbear checks
+]
+ignore = ["B008"]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["app", "tests"]
